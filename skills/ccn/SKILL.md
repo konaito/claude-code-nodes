@@ -1,6 +1,6 @@
 ---
 name: ccn
-description: Claude Code Nodes（ccn）で、この機械（ccn(local)）か別の機械（ccn(remote)）に Claude Code のセッション（子）を立て、状況を読み、文を送り、返事を読んで次を決める。Specter の外で子に任せるときは、この機械に ccn(local) で立てる。これが既定の委譲先で、提案は要らない。本人が「/ccn」「子を立てて」「<別のマシン名> で Claude Code を動かして」「子セッションに頼んで」「<別のマシン名> のセッションを見て」「別のマシンの Claude に聞いて」と言ったときも使う。ccn(remote) は、並列のほうが速そうなだけのときは、立てる前に1行で提案して返事を待つ。
+description: Claude Code Nodes（ccn）で、別の機械（ccn(remote)）かこの機械（ccn(local)）に Claude Code のセッション（子）を立て、状況を読み、文を送り、返事を読んで次を決める。別の機械にあるプロジェクトの実行や書き換えは、その機械に ccn(remote) で子を立てる。ccn(local) は、本人が「/ccn」と打ったときか ccn を名指ししたときだけ使う。この機械の子は、Specter の中では spawn_child、外では Claude Code のチームメイトで作る。本人が「/ccn」「ccn で子を立てて」「<別のマシン名> で Claude Code を動かして」「<別のマシン名> のセッションを見て」「別のマシンの Claude に聞いて」と言ったときに使う。ccn(remote) は、並列のほうが速そうなだけのときは、立てる前に1行で提案して返事を待つ。
 ---
 
 # ccn（Claude Code Nodes）
@@ -10,18 +10,18 @@ description: Claude Code Nodes（ccn）で、この機械（ccn(local)）か別�
 - ccn(local): この機械のノードに立てる子。MCP の `create_session` に `terminal: true` を渡し、端末（PTY）の中の対話の claude として立てる。
 - ccn(remote): 別の機械のノードに立てる子。主に CLI の `ccn` で扱う。
 
-Specter の中では、同じ機械の子は specter-agents の `spawn_child` で作る。ccn(local) は使わない。
+同じ機械の子は、Specter の中では specter-agents の `spawn_child` で作り、外では Claude Code のチームメイト（Agent ツールに `name` を付ける）で作る。ccn(local) は、本人が「/ccn」と打ったときか ccn を名指ししたときだけ使う。
 
 ## いつ使うか
 
-委譲先の順番は、Specter の中か外かで変わる。前の候補が使えないときだけ、次の候補に進む。
+委譲先の順番は、Specter の中か外かで変わる。前の候補が使えないときだけ、次の候補に進む。この順番に ccn は入らない。
 
-- Specter の外: ccn(local)、sub-agent（Agent ツール）、ccn(remote) の順。
-- Specter の中: Specter の子（`spawn_child`）、sub-agent、ccn(remote) の順。
+- Specter の中: Specter の子（`spawn_child`）、sub-agent（Agent ツール）の順。
+- Specter の外: Claude Code のチームメイト（Agent ツールに `name` を付ける）、sub-agent の順。
 
-ccn(local) は Specter の外の既定の委譲先で、本人への提案は要らない。分けるかどうかと誰に何を任せるかを1行で伝え、返事は待たずに立てる。手順は「ccn(local) の手順」の節にある。
+ccn(local) を立てるのは、本人が「/ccn」と打ったときか ccn を名指ししたときだけにする。手順は「ccn(local) の手順」の節にある。
 
-ccn(remote) を立てるのは、本人が「/ccn」か「子を立てて」と言ったときだけにする。
+ccn(remote) を立てるのは、本人が「/ccn」と打ったときか ccn を名指ししたときだけにする。
 
 - 依頼の中に互いに独立した作業が2つ以上あり、並列のほうが速そうなときも、勝手には立てない。立てる前に1行で提案し（「incertotech に子を2体立てて A と B を並べたい」）、本人の返事を待つ。
 - 例外として、別の機械にあるプロジェクトの実行、書き換え、git 操作は、提案を待たずにその機械へ立てる。受け口で動くセッションも、提案せずに子を立てる。
