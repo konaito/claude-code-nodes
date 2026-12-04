@@ -1,5 +1,23 @@
 # Claude Code Nodes（ccn）
 
+## 運用の停止（2026-12-05）
+
+作者の環境での ccn の運用は、2026-12-05 に止めた。このリポジトリと手元の checkout は残してある。
+
+止めたものと外したものは次のとおり。
+
+- 3台のノード（konaito-pro、incertotech、vm）の常駐。macOS は LaunchAgent の `jp.fybe.ccn.node` と `jp.fybe.ccn.tunnel`、vm は systemd --user の `ccn-node` と `ccn-tunnel`。
+- Cloudflare の資源。トンネル `ccn-konaito-pro`、`ccn-incertotech`、`ccn-vm`、DNS の `ccn.fybe.jp` と `ccn-*.fybe.jp`、Access アプリ `ccn` と `ccn-install`、サービストークン `cc-node`。
+- 各機械の `~/.claude.json`（cam の各プロファイルの分も）に入っていた MCP の `ccn`。
+
+控えは、各機械の `~/Retired/2026-12-05-ccn/` に移した。中身は、常駐の定義、`~/.config/ccn`、`~/.local/share/ccn`、`~/.local/bin/ccn`、外す前の `.claude.json` の写しである。konaito-pro の控えには、消す前の Cloudflare の資源の一覧（JSON）も入っている。秘密の値を含むので、リポジトリには入れない。
+
+戻すときの要点は次のとおり。
+
+- Cloudflare のトンネルとサービストークンは消したので、控えの `tunnel.token` と `ccn.json` の `serviceToken` はもう使えない。控えのファイルを戻すだけでは動かない。
+- `ccn setup` で Access アプリとサービストークンを作り直し、`ccn node add <name>` と入口の `/install` で各機械を参加させ直す（下の「複数の機械をつなぐ」）。控えの JSON は、ホスト名、ポート、ポリシーの形を確かめる参照に使う。
+- MCP の `ccn` は `claude mcp add --transport http -s user ccn http://127.0.0.1:4323/mcp` で足し直す。
+
 ccn は、機械ごとに常駐するノードで Claude Code のセッションを扱うためのソフトウェアである。ノードは、その機械の Claude Code のセッションを一覧にし、新しく立て、文を送り、権限の確認に答え、中断し、止める。操作の口は HTTP と SSE、MCP、CLI の `ccn` の3つで、ブラウザで開く画面も付いている。
 
 ノードは1台でも動く。Cloudflare Tunnel と Access で複数の機械のノードをつなぐと、別の機械のセッションも同じ口で扱える。
